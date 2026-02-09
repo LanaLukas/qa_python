@@ -1,5 +1,7 @@
 import pytest
 
+from test_data import BOOKS_WITH_GENRES, BOOK_WITHOUT_GENRE, EMPTY_GENRE, FAVOURITE_BOOK, SCIFI_GENRE, DETECTIVE_GENRE, HORROR_GENRE
+
 
 class TestBooksCollector:
 
@@ -43,18 +45,20 @@ class TestBooksCollector:
         # проверяем, что жанр не был установлен
         assert collector.get_book_genre('Звездные войны') == ''
 
-    def test_get_book_genre_existing_book_with_genre_genre_returned(self, book_with_genre):
+    def test_get_book_genre_existing_book_with_genre_genre_returned(self, books_with_all_genres_collector):
         # проверяем, что метод возвращает правильный жанр
-        assert book_with_genre.get_book_genre('Звездные войны') == 'Фантастика'
+        book = list(BOOKS_WITH_GENRES.keys())[0]
+        expected_genre = BOOKS_WITH_GENRES[book]
+        assert books_with_all_genres_collector.get_book_genre(book) == expected_genre
 
     def test_get_book_genre_existing_book_without_genre_empty_genre_returned(self, book_without_genre):
         # проверяем, что метод возвращает пустую строку для книги без жанра
-        assert book_without_genre.get_book_genre('Властелин колец') == ''
+        assert book_without_genre.get_book_genre(BOOK_WITHOUT_GENRE) == EMPTY_GENRE
 
     @pytest.mark.parametrize('genre,expected_books', [
-        ('Фантастика', ['Звездные войны', 'Дюна']),
-        ('Детективы', ['Шерлок Холмс']),
-        ('Ужасы', ['Сияние'])
+        (SCIFI_GENRE, list(dict(filter(lambda item: item[1] == SCIFI_GENRE, BOOKS_WITH_GENRES.items())).keys())),
+        (DETECTIVE_GENRE, list(dict(filter(lambda item: item[1] == DETECTIVE_GENRE, BOOKS_WITH_GENRES.items())).keys())),
+        (HORROR_GENRE, list(dict(filter(lambda item: item[1] == HORROR_GENRE, BOOKS_WITH_GENRES.items())).keys()))
     ])
     def test_get_books_with_specific_genre_books_with_specified_genre_returned(self, books_with_all_genres_collector, genre, expected_books):
         # проверяем, что метод возвращает правильные книги для заданного жанра
@@ -62,8 +66,7 @@ class TestBooksCollector:
 
     def test_get_books_genre_all_books_with_genre_returned(self, books_with_all_genres_collector):
         # проверяем, что метод возвращает все книги с их жанрами
-        expected_books = {'Звездные войны': 'Фантастика', 'Дюна': 'Фантастика', 'Шерлок Холмс': 'Детективы', 'Сияние': 'Ужасы'}
-        assert books_with_all_genres_collector.get_books_genre() == expected_books
+        assert books_with_all_genres_collector.get_books_genre() == BOOKS_WITH_GENRES
 
     def test_get_books_for_children_children_book_book_returned(self, collector):
         # добавляем книгу с подходящим детям жанром
@@ -84,7 +87,7 @@ class TestBooksCollector:
 
     def test_get_list_of_favorites_books_favorites_returned(self, collector_with_favorite_book):
         # проверяем, что метод возвращает список избранных книг
-        assert collector_with_favorite_book.get_list_of_favorites_books() == ['Шерлок Холмс']
+        assert collector_with_favorite_book.get_list_of_favorites_books() == [FAVOURITE_BOOK]
 
     def test_add_book_in_favorites_book_added(self, books_with_all_genres_collector):
         # добавляем книгу в избранное

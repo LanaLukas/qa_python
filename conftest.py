@@ -1,29 +1,23 @@
 import pytest
 from main import BooksCollector
+from test_data import BOOKS_WITH_GENRES, BOOK_WITHOUT_GENRE, EMPTY_GENRE, FAVOURITE_BOOK
+
 
 @pytest.fixture
 def collector():
     return BooksCollector()
 
 @pytest.fixture
-def book_with_genre(collector):
-    collector.books_genre['Звездные войны'] = 'Фантастика'
-    return collector
-
-@pytest.fixture
 def book_without_genre(collector):
-    collector.books_genre['Властелин колец'] = ''
-    return collector
-
-@pytest.fixture
-def collector_with_favorite_book(collector):
-    collector.favorites.append("Шерлок Холмс")
+    collector.books_genre[BOOK_WITHOUT_GENRE] = EMPTY_GENRE
     return collector
 
 @pytest.fixture
 def books_with_all_genres_collector(collector):
-    collector.books_genre['Звездные войны'] = 'Фантастика'
-    collector.books_genre['Дюна'] = 'Фантастика'
-    collector.books_genre['Шерлок Холмс'] = 'Детективы'
-    collector.books_genre['Сияние'] = 'Ужасы'
+    collector.books_genre.update(BOOKS_WITH_GENRES)
     return collector
+
+@pytest.fixture
+def collector_with_favorite_book(books_with_all_genres_collector):
+    books_with_all_genres_collector.favorites.append(FAVOURITE_BOOK)
+    return books_with_all_genres_collector
